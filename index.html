@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANALOG HORROR ALERT</title>
+<style>
+:root{--red:#ff1834;--cyan:#19e8ed}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Consolas,monospace;color:white}
+#stage{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}
+#stage.show{opacity:1;animation:appear .35s steps(3,end)}
+.alert{position:relative;width:min(850px,92vw);text-align:center;filter:drop-shadow(0 0 22px rgba(255,0,35,.45))}
+.creature{display:block;width:min(430px,62vw);max-height:48vh;object-fit:contain;margin:0 auto 12px;mix-blend-mode:screen;filter:contrast(1.12) drop-shadow(0 0 18px rgba(255,0,35,.65));animation:float .9s ease-in-out infinite alternate,shake .16s steps(2,end) infinite}
+h1{margin:12px 0 4px;color:var(--red);font-size:clamp(25px,5vw,54px);letter-spacing:.14em;text-shadow:3px 0 var(--cyan),-3px 0 #8b0011,0 0 20px var(--red)}
+#username{font-size:clamp(18px,3vw,32px);letter-spacing:.12em;text-shadow:2px 0 var(--red),-2px 0 var(--cyan)}
+#sub{color:#aaa;font-size:clamp(10px,1.5vw,15px);letter-spacing:.22em;margin-top:12px}
+#tag,#rec{position:absolute;top:5%;font-size:12px;letter-spacing:.18em;color:var(--red)}
+#tag{left:5%}#rec{right:5%}
+#noise{position:absolute;inset:0;opacity:.15;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.22) 4px,transparent 5px 8px);animation:scan .12s steps(2,end) infinite}
+#shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 35%,rgba(0,0,0,.48) 100%)}
+#controls{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:auto}
+button,.audio-pick{background:#09090d;color:#f5f5f5;border:1px solid #a51b2b;padding:11px 14px;font:bold 12px Consolas,monospace;letter-spacing:.05em;cursor:pointer}
+button:hover,.audio-pick:hover{background:#301018}
+input[type=text]{width:170px;background:#09090d;color:white;border:1px solid #555;padding:11px;font:12px Consolas,monospace}
+#file{display:none}
+#hint{position:fixed;right:12px;bottom:17px;color:#888;font:11px Consolas,monospace}
+@keyframes scan{to{transform:translateY(8px)}}
+@keyframes float{from{transform:translateY(-5px) rotate(-1deg)}to{transform:translateY(6px) rotate(1deg)}}
+@keyframes shake{0%,100%{translate:0}25%{translate:3px -1px}75%{translate:-3px 1px}}
+@keyframes appear{0%{opacity:0;transform:scale(1.08)}50%{opacity:1;transform:scale(.99)}100%{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="tag">SIGNAL DETECTED // FOLLOW EVENT</div><div id="rec">● REC</div>
+ <div class="alert">
+  <img class="creature" src="criatura.webp" alt="Criatura de terror">
+  <h1>NEW FOLLOWER</h1><div id="username">USUARIO_NUEVO</div>
+  <div id="sub">THANK YOU FOR JOINING THE SIGNAL...</div>
+ </div>
+ <div id="noise"></div><div id="shade"></div>
+</div>
+<div id="controls">
+ <input id="name" type="text" maxlength="24" value="USUARIO_NUEVO" aria-label="Nombre de prueba">
+ <button id="test">SIMULAR SEGUIDOR</button>
+ <label class="audio-pick" for="file" id="audioLabel">ELEGIR MI AUDIO</label>
+ <input id="file" type="file" accept="audio/*">
+ <button id="stop">DETENER</button>
+</div>
+<div id="hint">PRUEBA LOCAL · SIN CONEXIÓN A TIKTOK</div>
+<script>
+const stage=document.getElementById('stage');
+const nameInput=document.getElementById('name');
+const fileInput=document.getElementById('file');
+const audioLabel=document.getElementById('audioLabel');
+let audioURL=null, hideTimer=null;
+fileInput.addEventListener('change',()=>{
+  if(audioURL) URL.revokeObjectURL(audioURL);
+  const file=fileInput.files && fileInput.files[0];
+  audioURL=file ? URL.createObjectURL(file) : null;
+  audioLabel.textContent=file ? 'AUDIO: '+file.name.slice(0,18) : 'ELEGIR MI AUDIO';
+});
+function playAlertSound(){
+  if(!audioURL) return;
+  const player=new Audio(audioURL);
+  player.volume=0.9;
+  player.play().catch(()=>alert('No se pudo reproducir el audio. Vuelve a elegir el archivo y pulsa SIMULAR SEGUIDOR.'));
+}
+function trigger(){
+  document.getElementById('username').textContent=(nameInput.value.trim()||'USUARIO_NUEVO').toUpperCase();
+  stage.classList.remove('show'); void stage.offsetWidth; stage.classList.add('show');
+  playAlertSound();
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>stage.classList.remove('show'),7000);
+}
+document.getElementById('test').addEventListener('click',trigger);
+document.getElementById('stop').addEventListener('click',()=>{
+  clearTimeout(hideTimer);stage.classList.remove('show');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+VERSION 4 - CORREGIDA
+
+1. Extrae TODO el ZIP a una carpeta nueva.
+2. No separes index.html de criatura.webp.
+3. Abre index.html con Chrome o Edge.
+4. Pulsa ELEGIR MI AUDIO y selecciona tu archivo de sonido.
+5. Escribe un nombre y pulsa SIMULAR SEGUIDOR.
+6. La criatura y los textos aparecen durante 7 segundos. DETENER los oculta.
+
+Si no eliges audio, no sonará nada. El sonido seleccionado se reproduce al pulsar SIMULAR SEGUIDOR.
+Esta es una demostración local y no está conectada a TikTok.
